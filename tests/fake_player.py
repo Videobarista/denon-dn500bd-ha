@@ -112,6 +112,8 @@ class FakePlayer:
         # Codes whose reported value runs this much higher than the set code.
         self.readback_shift: dict[str, int] = {}
         self.port = 0
+        # Connections accepted since start, and the ones still open.
+        self.accepted = 0
         self._server: asyncio.Server | None = None
         self._writers: list[asyncio.StreamWriter] = []
 
@@ -119,6 +121,11 @@ class FakePlayer:
         """Start listening (port 0 picks a free one)."""
         self._server = await asyncio.start_server(self._handle, "127.0.0.1", port)
         self.port = self._server.sockets[0].getsockname()[1]
+
+    @property
+    def open_connections(self) -> int:
+        """Client connections that are still open."""
+        return len(self._writers)
 
     async def drop_connections(self) -> None:
         """Close every client connection but keep listening."""
@@ -147,6 +154,7 @@ class FakePlayer:
 
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         self._writers.append(writer)
+        self.accepted += 1
         buffer = b""
         try:
             while True:

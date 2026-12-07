@@ -233,8 +233,13 @@ class DenonCoordinator(DataUpdateCoordinator[DenonData]):
             self.hass, self._run(), f"{const.DOMAIN} connection {self.client.name}"
         )
 
-    async def async_shutdown(self) -> None:
-        """Stop the connection loop and close the connection on unload."""
+    async def async_stop(self) -> None:
+        """Stop the connection loop and close the connection.
+
+        Used on unload and when Home Assistant stops (it does not unload
+        config entries then). Safe to call more than once; after it, nothing
+        reconnects and commands are only logged at debug level.
+        """
         self._stopping = True
         if self._poll_handle is not None:
             self._poll_handle.cancel()
@@ -244,6 +249,10 @@ class DenonCoordinator(DataUpdateCoordinator[DenonData]):
             task.cancel()
             await asyncio.wait([task])
         await self.client.close()
+
+    async def async_shutdown(self) -> None:
+        """Stop the connection loop and close the connection on unload."""
+        await self.async_stop()
         await super().async_shutdown()
 
     async def _run(self) -> None:

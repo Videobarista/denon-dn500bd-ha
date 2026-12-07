@@ -7,11 +7,15 @@ identification only.
 
 from __future__ import annotations
 
-from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+import logging
+
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant
 
 from .const import DEFAULT_TITLE, OLD_DEFAULT_TITLE
 from .coordinator import DenonConfigEntry, DenonCoordinator
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [
     Platform.MEDIA_PLAYER,
@@ -30,6 +34,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonConfigEntry) -> boo
     coordinator = DenonCoordinator(hass, entry)
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+
+    async def _async_close_on_stop(_event: Event) -> None:
+        """Home Assistant does not unload entries when it stops: close the connection."""
+        _LOGGER.debug("Home Assistant is stopping, closing connection to %s", entry.title)
+        await coordinator.async_stop()
+
+    entry.async_on_unload(hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, _async_close_on_stop))
     await coordinator.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

@@ -13,7 +13,7 @@ from custom_components.denon_dn500bd.coordinator import DenonCoordinator
 from custom_components.denon_dn500bd.diagnostics import async_get_config_entry_diagnostics
 from homeassistant.components.media_player import MediaPlayerEntityFeature
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_OFF, STATE_UNAVAILABLE
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, STATE_OFF, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
@@ -172,6 +172,35 @@ async def test_diagnostics_redact_address(hass: HomeAssistant, player: FakePlaye
         assert "127.0.0.1" not in str(result)
     finally:
         await unload_entry(hass, entry)
+
+
+async def test_stop_event_closes_connection(hass: HomeAssistant, player: FakePlayer) -> None:
+    """Home Assistant stopping closes the connection; the entry itself stays loaded."""
+    entry = make_entry(player.port)
+    await setup_entry(hass, entry)
+    coordinator = entry.runtime_data
+    player_id = entity_id(hass, entry, "media_player", "media_player")
+    try:
+        await wait_for(lambda: player.open_connections == 1)
+        hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+        await hass.async_block_till_done()
+
+        assert not coordinator.client.connected
+        await wait_for(lambda: player.open_connections == 0)
+        assert entry.state is ConfigEntryState.LOADED
+
+        # Nothing reconnects (longer than every retry delay in the tests) ...
+        accepted, received = player.accepted, len(player.received)
+        await asyncio.sleep(0.6)
+        # ... and a command is only logged.
+        await hass.services.async_call(
+            "media_player", "media_pause", {"entity_id": player_id}, blocking=True
+        )
+        assert player.accepted == accepted
+        assert len(player.received) == received
+    finally:
+        await unload_entry(hass, entry)
+    assert entry.state is ConfigEntryState.NOT_LOADED
 
 
 def test_no_accidental_coordinator_overrides() -> None:
