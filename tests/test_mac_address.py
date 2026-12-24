@@ -58,9 +58,14 @@ def test_lookup_without_a_cache(tmp_path: Path) -> None:
 
 
 def _device(hass: HomeAssistant, entry: MockConfigEntry) -> dr.DeviceEntry:
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, entry.entry_id)})
-    assert device is not None
-    return device
+    registry = dr.async_get(hass)
+    devices = [
+        device
+        for device in dr.async_entries_for_config_entry(registry, entry.entry_id)
+        if (DOMAIN, entry.entry_id) in device.identifiers
+    ]
+    assert len(devices) == 1
+    return devices[0]
 
 
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry, found: str | None) -> MagicMock:

@@ -77,7 +77,15 @@ def async_link_mac_address(hass: HomeAssistant, entry: DenonConfigEntry) -> None
     no MAC address and nothing else changes.
     """
     registry = dr.async_get(hass)
-    device = registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    identifier = (DOMAIN, entry.entry_id)
+    device = next(
+        (
+            device
+            for device in dr.async_entries_for_config_entry(registry, entry.entry_id)
+            if identifier in device.identifiers
+        ),
+        None,
+    )
     if device is None:
         return
     mac = entry.data.get(CONF_MAC)
