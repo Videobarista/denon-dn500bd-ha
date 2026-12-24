@@ -1,4 +1,4 @@
-"""Diagnostics for the Denon DN-500BD MKII (the address is redacted)."""
+"""Diagnostics for the Denon DN-500BD MKII (the IP and MAC addresses are redacted)."""
 
 from __future__ import annotations
 
@@ -8,9 +8,10 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_MAC
 from .coordinator import DenonConfigEntry
 
-TO_REDACT = {CONF_HOST}
+TO_REDACT = {CONF_HOST, CONF_MAC}
 
 
 async def async_get_config_entry_diagnostics(

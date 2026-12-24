@@ -10,6 +10,7 @@ import pytest
 from custom_components.denon_dn500bd.const import (
     CONF_ADD_OFFLINE,
     CONF_CAPABILITIES,
+    CONF_MAC,
     CONF_MODEL_ID,
     CONF_POLL_INTERVAL,
     CONF_POWER_ON_ENTITY,
@@ -115,6 +116,10 @@ async def test_reconfigure(hass: HomeAssistant, player: FakePlayer) -> None:
     """The address can be changed; it is validated first."""
     entry = make_entry(free_port())
     entry.add_to_hass(hass)
+    # A MAC address learned for the old address.
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_MAC: "7c:2e:0d:00:00:01"}
+    )
 
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.FORM
@@ -133,6 +138,8 @@ async def test_reconfigure(hass: HomeAssistant, player: FakePlayer) -> None:
     assert result["reason"] == "reconfigure_successful"
     assert entry.data[CONF_PORT] == player.port
     assert "mt" in entry.data[CONF_CAPABILITIES]
+    # The new address may be another player: its MAC address is learned again.
+    assert CONF_MAC not in entry.data
 
 
 async def test_options_flow(hass: HomeAssistant, player: FakePlayer) -> None:

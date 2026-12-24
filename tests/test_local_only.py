@@ -20,7 +20,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import async_mock_service
+from pytest_homeassistant.common import async_mock_service
 
 from custom_components.denon_dn500bd import const
 from homeassistant.config_entries import SOURCE_USER
@@ -260,6 +260,7 @@ def test_static_check_catches_leaks(tmp_path: Path) -> None:
         "    socket.socket().connect(('192.168.1.10', 9030))\n"
         "    await hass.services.async_call('notify', 'notify', {'message': 'hi'})\n"
         "    __import__('urllib.request')\n"
+        "    open('/etc/hosts').read()\n"
         "    return 'analytics.vendor.io', b'2606:4700:4700::1111'\n"
     )
 
@@ -270,7 +271,7 @@ def test_static_check_catches_leaks(tmp_path: Path) -> None:
     for expected in (
         "iot_class",
         "depends on 'cloud'",
-        "discovery through 'zeroconf'",
+        "discovery through 'zeroconf' is not in ALLOWED_DISCOVERY",
         "phonehome",
         "helper.so",
         "open_connection() must connect to (self.host, self.port)",
@@ -292,6 +293,8 @@ def test_static_check_catches_leaks(tmp_path: Path) -> None:
         "uses socket.socket",
         "service call outside",
         "__import__() is not allowed",
+        "open() reads a file outside",
+        "file path '/etc/hosts' is not in ALLOWED_FILE_PATHS",
         "https://telemetry.example.com",
         "8.8.8.8",
         "10.0.0.5",

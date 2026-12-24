@@ -21,6 +21,8 @@ CONF_ADD_OFFLINE: Final = "add_offline"
 CONF_POLL_INTERVAL: Final = "poll_interval"
 CONF_REPROBE: Final = "reprobe"
 CONF_POWER_ON_ENTITY: Final = "power_on_entity"
+# MAC address found in the ARP cache; shown on the device page, not a setting.
+CONF_MAC: Final = "mac"
 
 # The player switches its network port off in standby, so it can only be
 # powered on by something else: an entity of one of these domains, called

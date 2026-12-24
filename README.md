@@ -36,6 +36,12 @@ media player from Home Assistant over Ethernet (TCP port 9030).
 - **Sensors**: connection (with the reason when offline), disc status, disc
   type, playback status, chapter / title numbers, audio format, channels,
   sample rate, audio and subtitle language, elapsed/remaining time, last seen.
+- **Device page**: the player's **MAC address** in the device info and its
+  **IP address** as a diagnostic sensor, also while the player is off. The
+  protocol cannot report the MAC address, so it is read from the ARP cache of
+  the Home Assistant host once the player has answered. That only works when
+  the player is in the same network segment (not behind a router or in
+  another VLAN); otherwise the device page simply shows no MAC address.
 - **Settings** (configuration entities): output level, maximum volume,
   picture adjustments, video resolution, aspect ratio, TV system, HDMI colour
   space and deep colour, HDMI and coaxial audio format, dynamic range,
@@ -99,6 +105,9 @@ Options (**Configure** on the integration):
 | Detect supported features again | Clears the cached capabilities, for example after a firmware update. |
 
 The address can be changed later with **Reconfigure**.
+
+The player is added by its address: it does not announce itself on the
+network, so Home Assistant cannot discover it.
 
 ## Behaviour when the player is off or unreachable
 
@@ -164,7 +173,7 @@ logger:
 ```
 
 The diagnostics download (device page > **Download diagnostics**) contains the
-raw status values and never the IP address.
+raw status values and never the IP or MAC address.
 
 ## Protocol notes
 
@@ -231,21 +240,27 @@ The integration only talks to your player, never to the internet or any
 other service. Two automated checks back the **Local only** badge:
 
 - `scripts/check_local_only.py` (the badge's workflow) reads the manifest and
-  the code: local IoT class, no dependencies, discovery or extra Python
-  packages, only allowed imports, no listeners, HTTP, UDP or raw sockets, one
-  TCP connection from `api.py` to the configured host and port, and no
-  hard-coded addresses. Every address comes from your configuration.
+  the code: local IoT class, no dependencies or extra Python packages, only
+  allowed imports, no listeners, HTTP, UDP or raw sockets, one TCP connection
+  from `api.py` to the configured host and port, and no hard-coded addresses.
+  Every address comes from your configuration.
 - The tests run the real client against a fake player and record every
   connection during the config flow, setup, polling, a reconnect and
   commands; all of them must go to the configured address and port.
 
-Two things are allowed on purpose, and explained in the checker:
+Three things are allowed on purpose, and explained in the checker:
 
 - `api.py` uses the `socket` module only to switch off Nagle's algorithm
   (`TCP_NODELAY`) on the player's own connection.
 - If you set a **power-on entity**, turning the player on calls that
   entity's service (script, switch, button). What that entity does, for
   example a cloud-controlled smart plug, is up to its own integration.
+- `mac_address.py` reads the ARP cache of the Home Assistant host
+  (`/proc/net/arp`) to find the player's MAC address. It is a local file;
+  nothing is sent for it.
+
+Network discovery (Zeroconf, SSDP, DHCP) would be local too, but the player
+announces nothing, so the integration has none.
 
 A host name you enter is looked up through your own DNS. The **IoT class**
 badge shows the class declared in the manifest (`local_push`: the player

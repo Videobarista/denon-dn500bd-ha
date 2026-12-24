@@ -292,11 +292,21 @@ class DenonClient:
         self._last_send = 0.0
         self._closing = False
         self._handler_error_logged = False
+        self._peer_address: str | None = None
 
     @property
     def connected(self) -> bool:
         """True while the TCP connection is open."""
         return self._writer is not None and not self._writer.is_closing()
+
+    @property
+    def peer_address(self) -> str | None:
+        """IP address of the player as last connected, also for a host name.
+
+        Kept after the connection closes. Shown on the device page and used to
+        find the MAC address in the ARP cache; nothing is sent for it.
+        """
+        return self._peer_address
 
     async def connect(self) -> None:
         """Open the connection; raises DenonConnectionError."""
@@ -315,6 +325,9 @@ class DenonClient:
                 raise DenonConnectionError(const.REASON_UNREACHABLE, _errno_name(err)) from err
             raise DenonConnectionError(const.REASON_NETWORK, _errno_name(err)) from err
 
+        peer = writer.get_extra_info("peername")
+        if isinstance(peer, tuple) and peer and isinstance(peer[0], str):
+            self._peer_address = peer[0]
         sock = writer.get_extra_info("socket")
         if sock is not None:
             try:

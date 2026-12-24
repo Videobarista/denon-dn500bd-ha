@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime
+import ipaddress
 import logging
 import time
 from typing import Any
@@ -73,6 +74,24 @@ class ProbeResult:
     sw_version: str | None
 
 
+def settings_snapshot(entry: ConfigEntry) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Options and data the entry runs with.
+
+    The MAC address is left out: it is found after setup and only shown on the
+    device page, so storing it must not reload the entry.
+    """
+    data = {key: value for key, value in entry.data.items() if key != const.CONF_MAC}
+    return dict(entry.options), data
+
+
+def _ip_literal(host: str) -> str | None:
+    """The configured host when it is an IP address, None for a host name."""
+    try:
+        return str(ipaddress.ip_address(host))
+    except ValueError:
+        return None
+
+
 @dataclass
 class DenonData:
     """Everything the entities show."""
@@ -85,6 +104,8 @@ class DenonData:
     # jumps, so a playing disc does not write a new state on every poll.
     position: int | None = None
     position_updated_at: datetime | None = None
+    # IP address of the player: as last connected, else the configured one.
+    ip_address: str | None = None
 
     def get(self, code: str) -> str | None:
         """Raw value of a code, None when unknown."""
@@ -191,11 +212,8 @@ class DenonCoordinator(DataUpdateCoordinator[DenonData]):
         self.capabilities: set[str] | None = None if caps is None else set(caps)
         # What this instance was set up with; the update listener reloads
         # the entry when the options or the data change.
-        self.setup_snapshot: tuple[dict[str, Any], dict[str, Any]] = (
-            dict(entry.options),
-            dict(entry.data),
-        )
-        self.data = DenonData()
+        self.setup_snapshot = settings_snapshot(entry)
+        self.data = DenonData(ip_address=_ip_literal(entry.data[CONF_HOST]))
         self._wake = asyncio.Event()
         self._connect_lock = asyncio.Lock()
         self._poll_handle: asyncio.TimerHandle | None = None
@@ -469,6 +487,8 @@ class DenonCoordinator(DataUpdateCoordinator[DenonData]):
 
     def _set_online(self) -> None:
         self._mark_seen()
+        if self.client.peer_address:
+            self.data.ip_address = self.client.peer_address
         if self.data.online:
             return
         if self._was_online:

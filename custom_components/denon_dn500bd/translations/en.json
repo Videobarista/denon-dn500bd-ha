@@ -80,6 +80,9 @@
       "last_seen": {
         "name": "Last seen"
       },
+      "ip_address": {
+        "name": "IP address"
+      },
       "disc_status": {
         "name": "Disc status",
         "state": {

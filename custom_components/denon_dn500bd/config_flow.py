@@ -19,6 +19,7 @@ from .api import DenonClient, DenonConnectionError
 from .const import (
     CONF_ADD_OFFLINE,
     CONF_CAPABILITIES,
+    CONF_MAC,
     CONF_MODEL_ID,
     CONF_POLL_INTERVAL,
     CONF_POWER_ON_ENTITY,
@@ -150,11 +151,13 @@ class DenonConfigFlow(ConfigFlow, domain=DOMAIN):
                 else:
                     await asyncio.sleep(_RELEASE_DELAY)
                     # The integration's update listener reloads the entry.
+                    # A new address may be another player: forget the MAC address.
+                    kept = {key: value for key, value in entry.data.items() if key != CONF_MAC}
                     self.hass.config_entries.async_update_entry(
                         entry,
                         unique_id=host.lower(),
                         data={
-                            **entry.data,
+                            **kept,
                             CONF_HOST: host,
                             CONF_PORT: port,
                             CONF_CAPABILITIES: result.capabilities,

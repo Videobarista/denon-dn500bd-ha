@@ -18,6 +18,7 @@ anything that could send data elsewhere:
 7. No hard-coded addresses: no URLs with a host, host names, IPv4 or IPv6
    addresses in the code (text and bytes); every address comes from the
    configuration.
+8. Files: only the allowed file may read a file, and only the allowed paths.
 
 What it does not cover: Home Assistant itself, and the code of an allowed
 requirement. The runtime side (every connection goes to the configured host
@@ -65,6 +66,20 @@ SOCKET_ATTRIBUTES = {"IPPROTO_TCP", "TCP_NODELAY"}
 SERVICE_CALL_FILES = {"coordinator.py"}
 ALLOWED_SERVICE_DOMAINS = {"button", "input_boolean", "input_button", "script", "switch"}
 
+# Exception 3: the protocol cannot report the player's MAC address, so
+# mac_address.py reads it from the ARP cache of the Home Assistant host
+# (/proc/net/arp, a local file the kernel fills when it talks to the player).
+# Nothing is sent for it. That is the only file the integration reads, and
+# mac_address.py the only place that may read a file.
+FILE_READ_FILES = {"mac_address.py"}
+ALLOWED_FILE_PATHS = {"/proc/net/arp"}
+
+# Discovery is local too (Home Assistant listens on your own network), but the
+# player announces nothing: it was not in Home Assistant's Zeroconf browser
+# (December 2026), so it is added by its address. Add a key here when that
+# changes, together with the discovery step in the config flow.
+ALLOWED_DISCOVERY: set[str] = set()
+
 # No Python requirements, no dependencies, no literal addresses.
 ALLOWED_REQUIREMENTS: set[str] = set()
 ALLOWED_DEPENDENCIES: set[str] = set()
@@ -84,6 +99,7 @@ ALLOWED_IMPORTS = {
     "functools",
     "ipaddress",
     "logging",
+    "pathlib",
     "re",
     "socket",
     "time",
@@ -151,9 +167,10 @@ FORBIDDEN_MODULES = {
     "homeassistant.helpers.script",
     "homeassistant.helpers.service",
 }
-# The integration has no dependencies and no discovery: the address is
-# entered by hand.
+# Discovery keys of the manifest; only the ones in ALLOWED_DISCOVERY may be used.
 DISCOVERY_KEYS = {"bluetooth", "dhcp", "homekit", "mqtt", "ssdp", "usb", "zeroconf"}
+# Calls that read files (open() and pathlib).
+FILE_READ_CALLS = {"open", "read_bytes", "read_text"}
 # Calls that listen for incoming connections or open UDP sockets.
 LISTEN_CALLS = {
     "create_datagram_endpoint",
@@ -192,6 +209,7 @@ DYNAMIC_CALLS = {
 SERVICE_CALLS = {"async_call", "call"}
 
 _URL = re.compile(r"\b(?:https?|wss?|ftp|mqtts?|tcp|udp|ssh|telnet)://([^\s/'\"{}]+)", re.I)
+_FILE_PATH = re.compile(r"/(?:proc|sys|dev|etc|var|tmp|run|home|root|config)(?:/[\w.-]+)+")
 _IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 _IPV6 = re.compile(r"(?<![\w:.])(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}(?![\w:.])", re.I)
 _TLDS = (
@@ -268,8 +286,8 @@ def check_manifest(integration: Path) -> list[str]:
     )
     for dependency in sorted(dependencies - ALLOWED_DEPENDENCIES):
         problems.append(f"manifest.json: depends on {dependency!r}")
-    for key in sorted(DISCOVERY_KEYS & set(manifest)):
-        problems.append(f"manifest.json: discovery through {key!r}")
+    for key in sorted((DISCOVERY_KEYS & set(manifest)) - ALLOWED_DISCOVERY):
+        problems.append(f"manifest.json: discovery through {key!r} is not in ALLOWED_DISCOVERY")
     allowed = {r.lower() for r in ALLOWED_REQUIREMENTS}
     for requirement in manifest.get("requirements", []):
         name = re.split(r"[<>=!~\[; @]", requirement, maxsplit=1)[0].lower()
@@ -291,9 +309,11 @@ def check_files(integration: Path) -> list[str]:
 
 
 def _check_text(text: str, where: str) -> list[str]:
-    """Hard-coded addresses in one string."""
-    if text in ALLOWED_ADDRESSES:
+    """Hard-coded addresses and file paths in one string."""
+    if text in ALLOWED_ADDRESSES or text in ALLOWED_FILE_PATHS:
         return []
+    if _FILE_PATH.fullmatch(text):
+        return [f"{where}: file path {text!r} is not in ALLOWED_FILE_PATHS"]
     problems = [f"{where}: hard-coded address {m.group(0)!r}" for m in _URL.finditer(text)]
     for pattern in (_IPV4, _IPV6):
         for match in pattern.finditer(text):
@@ -363,6 +383,8 @@ def _check_call(node: ast.Call, path: Path, where: str) -> list[str]:
         return [f"{where}: {owner}.{name}() is an HTTP request"]
     if name in DYNAMIC_CALLS:
         return [f"{where}: {name}() is not allowed"]
+    if name in FILE_READ_CALLS and path.name not in FILE_READ_FILES:
+        return [f"{where}: {name}() reads a file outside {sorted(FILE_READ_FILES)}"]
     if name in SERVICE_CALLS and owner == "services":
         if path.name not in SERVICE_CALL_FILES:
             return [f"{where}: service call outside {sorted(SERVICE_CALL_FILES)}"]
@@ -435,12 +457,13 @@ def main(argv: list[str]) -> int:
         for problem in problems:
             print(f"  FAIL {problem}")
         return 1
-    print("  OK   manifest: local IoT class, no dependencies, discovery or requirements")
+    print("  OK   manifest: local IoT class, no dependencies or requirements, allowed discovery")
     print("  OK   only source, data and image files; only allowed imports")
     print("  OK   no listeners, webhooks, HTTP, UDP, raw sockets or subprocesses")
     target = ", ".join(CONNECTION_TARGET)
     print(f"  OK   one connection, from {', '.join(sorted(CONNECTION_FILES))}, to ({target})")
     print(f"  OK   service calls only from {', '.join(sorted(SERVICE_CALL_FILES))}")
+    print(f"  OK   file reads only from {', '.join(sorted(FILE_READ_FILES))}")
     print("  OK   no hard-coded addresses")
     return 0
 

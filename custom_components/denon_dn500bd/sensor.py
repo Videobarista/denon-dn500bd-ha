@@ -81,6 +81,13 @@ SENSORS: tuple[DenonSensorDescription, ...] = (
         always_available=True,
     ),
     DenonSensorDescription(
+        key="ip_address",
+        translation_key="ip_address",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: data.ip_address,
+        always_available=True,
+    ),
+    DenonSensorDescription(
         key="disc_status",
         translation_key="disc_status",
         device_class=SensorDeviceClass.ENUM,
