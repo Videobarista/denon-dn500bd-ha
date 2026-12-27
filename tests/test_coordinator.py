@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import socket
 import time
 from unittest.mock import patch
 
@@ -12,6 +13,7 @@ from custom_components.denon_dn500bd import const
 from custom_components.denon_dn500bd.coordinator import (
     DenonCoordinator,
     DenonData,
+    _ip_literal,
     parse_version,
 )
 from custom_components.denon_dn500bd.sensor import _sample_rate
@@ -69,16 +71,27 @@ async def test_no_disc(hass: HomeAssistant, player: FakePlayer) -> None:
         await unload_entry(hass, entry)
 
 
-async def test_host_name(hass: HomeAssistant, player: FakePlayer) -> None:
+async def test_host_name(
+    hass: HomeAssistant, player: FakePlayer, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """A host name works; the IP address shown is the one it resolved to."""
+    # Resolve the test name to IPv4 only: "localhost" can resolve to ::1 first
+    # (GitHub runners), which the fake player and the test sandbox do not serve.
+    resolve = socket.getaddrinfo
+
+    def fake_getaddrinfo(host, *args, **kwargs):
+        return resolve("127.0.0.1" if host == "player.test" else host, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
     entry = make_entry(player.port)
     entry.add_to_hass(hass)
-    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HOST: "localhost"})
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HOST: "player.test"})
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     try:
+        assert _ip_literal("player.test") is None
         sensor = entity_id(hass, entry, "sensor", "ip_address")
-        await wait_for(lambda: hass.states.get(sensor).state in ("127.0.0.1", "::1"))
+        await wait_for(lambda: hass.states.get(sensor).state == "127.0.0.1")
     finally:
         await unload_entry(hass, entry)
 
