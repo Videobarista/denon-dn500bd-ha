@@ -52,8 +52,6 @@ class DenonNumber(DenonEntity, NumberEntity):
         self._attr_native_max_value = setting.maximum
         self._attr_native_unit_of_measurement = setting.unit
         self._attr_entity_registry_enabled_default = setting.enabled_default
-        if setting.icon:
-            self._attr_icon = setting.icon
 
     @property
     def native_value(self) -> int | None:

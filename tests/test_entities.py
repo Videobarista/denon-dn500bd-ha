@@ -10,6 +10,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 
 from .common import entity_id, make_entry, setup_entry, unload_entry
 from .fake_player import FakePlayer, wait_for
@@ -221,7 +222,11 @@ async def test_command_flood_is_limited(
 ) -> None:
     """A burst of commands (automation loop) is capped instead of queued forever."""
     coordinator = entry.runtime_data
-    results = await asyncio.gather(*(coordinator.async_send_command("PCHM") for _ in range(25)))
+    results = await asyncio.gather(
+        *(coordinator.async_send_command("PCHM") for _ in range(25)), return_exceptions=True
+    )
+    refused = [result for result in results if isinstance(result, HomeAssistantError)]
     assert results.count(True) <= 10
-    assert results.count(False) >= 15
+    assert len(refused) >= 15
+    assert {error.translation_key for error in refused} == {"too_many_commands"}
     assert hass.states.get(entity_id(hass, entry, "sensor", "connection")).state == "online"

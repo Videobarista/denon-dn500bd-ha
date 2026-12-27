@@ -36,8 +36,6 @@ class DenonButton(DenonEntity, ButtonEntity):
         self._command = command.command
         self._attr_translation_key = command.key
         self._attr_entity_registry_enabled_default = command.enabled_default
-        if command.icon:
-            self._attr_icon = command.icon
 
     async def async_press(self) -> None:
         """Send the command."""

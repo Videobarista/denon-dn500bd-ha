@@ -1,13 +1,22 @@
-# Self-assessment against the Home Assistant quality scale (Bronze rules).
-# Custom integrations are not graded by Home Assistant; this documents alignment.
+# Status against the Home Assistant integration quality scale.
+# https://developers.home-assistant.io/docs/core/integration-quality-scale/
+#
+# Custom integrations are not graded by Home Assistant; this file records how
+# the integration aligns with the Bronze, Silver and Gold tiers. No official
+# tier is claimed. Platinum is not a goal.
 rules:
+  # Bronze
   action-setup:
     status: exempt
-    comment: The integration does not register custom actions.
+    comment: The integration registers no actions of its own; it uses the entity actions.
   appropriate-polling:
     status: done
-    comment: Light status poll every 10 s (configurable), settings every 5 minutes, player pushes changes.
-  brands: done
+    comment: >-
+      The player pushes status changes; a light status poll runs every 10 s
+      (configurable, 5-60 s) and the settings are re-read every 5 minutes.
+  brands:
+    status: done
+    comment: A generic, self-drawn icon and logo in the brand folder (no Denon artwork).
   common-modules: done
   config-flow-test-coverage: done
   config-flow: done
@@ -16,18 +25,104 @@ rules:
     comment: No external requirements; the protocol client is part of the integration.
   docs-actions:
     status: exempt
-    comment: The integration does not register custom actions.
+    comment: The integration registers no actions of its own.
   docs-high-level-description: done
   docs-installation-instructions: done
   docs-removal-instructions: done
   entity-event-setup:
-    status: done
-    comment: Entities use the coordinator; pushed status is handled by the coordinator.
+    status: exempt
+    comment: Entities subscribe to no events; pushed status is handled by the coordinator.
   entity-unique-id: done
   has-entity-name: done
   runtime-data: done
   test-before-configure: done
   test-before-setup:
     status: exempt
-    comment: A switched off player is a normal state; setup succeeds and the Connection sensor shows offline with the reason.
+    comment: >-
+      A player in standby has its network port switched off, which is a normal
+      state: setup succeeds, the Connection sensor shows offline with the reason
+      and the integration keeps looking for the player.
   unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: done
+    comment: >-
+      A command that fails while the player is on (no answer, connection lost,
+      a setting the player does not accept, too many commands waiting, a missing
+      power-on entity) raises a translated error. Commands sent while the player
+      is off are skipped at debug level, and a refused remote-control key is
+      normal during unskippable disc content and in menus, so it is not an error.
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: done
+    comment: The options (poll interval, power-on entity, detect features again) are described in the README.
+  docs-installation-parameters:
+    status: done
+    comment: The fields of the setup form are described in the README.
+  entity-unavailable:
+    status: done
+    comment: >-
+      Entities are unavailable while the player does not answer; the media
+      player shows off and the Connection sensor stays available with the reason.
+  integration-owner:
+    status: done
+    comment: Codeowner @Videobarista.
+  log-when-unavailable:
+    status: done
+    comment: The player going offline and coming back are each logged once at info level.
+  parallel-updates:
+    status: done
+    comment: Set in every platform; one command at a time for the controls, 0 for the sensors.
+  reauthentication-flow:
+    status: exempt
+    comment: The player's control port has no login, so there is nothing to re-authenticate.
+  test-coverage:
+    status: done
+    comment: Above 95 %, measured and enforced in the Tests workflow.
+
+  # Gold
+  devices: done
+  diagnostics:
+    status: done
+    comment: Raw status values and the capability cache; the IP and MAC addresses are redacted.
+  discovery:
+    status: exempt
+    comment: >-
+      The player cannot be discovered: it announces nothing over mDNS/Zeroconf
+      or SSDP (it never appeared in Home Assistant's Zeroconf browser), and its
+      MAC address prefix is not registered to Denon, so a DHCP match would rest
+      on a guess. The player is added by its address.
+  discovery-update-info:
+    status: exempt
+    comment: Without discovery there is no discovery information to update an entry from.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: One entry is one player; it has no devices of its own that come and go.
+  entity-category: done
+  entity-device-class:
+    status: done
+    comment: >-
+      Enum, timestamp, duration and frequency where they apply; levels,
+      picture settings and chapter numbers have no matching device class.
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: done
+    comment: >-
+      A power-on entity that no longer exists creates a repair issue that
+      explains how to choose another one; it is removed once the entity exists
+      again, the option is changed or the entry is deleted.
+  stale-devices:
+    status: exempt
+    comment: One device per entry, removed together with the entry.

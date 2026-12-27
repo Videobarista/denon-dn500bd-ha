@@ -401,5 +401,31 @@
         "name": "Systeem frontpaneel ontgrendelen"
       }
     }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "{name} reageerde niet meer tijdens het versturen van het commando."
+    },
+    "command_refused": {
+      "message": "{name} heeft de nieuwe instelling niet geaccepteerd."
+    },
+    "too_many_commands": {
+      "message": "Er wachten te veel commando's voor {name}; dit commando is niet verstuurd."
+    },
+    "invalid_command": {
+      "message": "Het commando voor {name} is ongeldig en is niet verstuurd."
+    },
+    "power_on_entity_missing": {
+      "message": "De entiteit voor aanzetten {entity_id} bestaat niet, dus {name} kan niet worden aangezet."
+    },
+    "power_on_entity_unsupported": {
+      "message": "De entiteit voor aanzetten {entity_id} kan {name} niet aanzetten; kies een script, schakelaar, input boolean, knop of input button."
+    }
+  },
+  "issues": {
+    "power_on_entity_missing": {
+      "title": "Entiteit voor aanzetten van {name} niet gevonden",
+      "description": "{name} wordt aangezet via de entiteit `{entity_id}`, maar die entiteit bestaat niet meer. Home Assistant kan de speler daardoor niet aanzetten.\n\nGa naar **Instellingen > Apparaten & diensten > Denon DN-500BD MKII**, kies **Configureren** en kies een andere entiteit voor aanzetten, of laat het veld leeg. Deze melding verdwijnt vanzelf zodra de entiteit weer bestaat."
+    }
   }
 }

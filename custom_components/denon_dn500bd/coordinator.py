@@ -9,6 +9,10 @@ off or unreachable player is a normal state here, never an error:
 * while offline one small request is tried every 10 s, backing off to 30 s,
   forever; when it answers, a full refresh follows;
 * a dropped connection first gets one quick reconnect check.
+
+Actions are different: a command that fails while the player is on raises a
+translated error, so the user (or an automation) sees it. Commands sent while
+the player is off are skipped and logged at debug level only.
 """
 
 from __future__ import annotations
@@ -24,10 +28,11 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
-from . import const
+from . import const, issues
 from .api import (
     DenonClient,
     DenonCommandError,
@@ -562,28 +567,42 @@ class DenonCoordinator(DataUpdateCoordinator[DenonData]):
         self._wake.set()
 
     # --- commands -----------------------------------------------------------
-    async def async_send_command(self, command: str) -> bool:
-        """Send a control command. Offline or refused is logged at debug only."""
+    def _error(self, key: str, **placeholders: str) -> HomeAssistantError:
+        """A translated error for an action that failed."""
+        return HomeAssistantError(
+            translation_domain=const.DOMAIN,
+            translation_key=key,
+            translation_placeholders={"name": self.client.name, **placeholders},
+        )
+
+    async def async_send_command(self, command: str, *, refused_is_error: bool = False) -> bool:
+        """Send a control command; True when the player accepted it.
+
+        While the player is off the command is skipped (debug log only). A
+        command that fails while it is on raises a translated error. A refused
+        remote-control command is normal (unskippable disc content, menus) and
+        only raises when ``refused_is_error`` is set, as for settings.
+        """
         if not (self.client.connected and self.data.online):
             _LOGGER.debug("Player %s offline, %s not sent", self.client.name, command)
             return False
         if self._pending_commands >= const.MAX_PENDING_COMMANDS:
             # An automation in a loop must not flood the player.
-            _LOGGER.debug("Too many commands waiting for %s, %s dropped", self.client.name, command)
-            return False
+            raise self._error("too_many_commands")
         self._pending_commands += 1
         try:
             reply = await self.client.request(command)
         except DenonCommandError as err:
-            _LOGGER.debug("Command not sent to %s: %s", self.client.name, err)
-            return False
+            raise self._error("invalid_command") from err
         except DenonConnectionError as err:
             _LOGGER.debug("Command %s to %s failed: %s", command, self.client.name, err.reason)
             await self._connection_failed(err)
-            return False
+            raise self._error("command_failed") from err
         finally:
             self._pending_commands -= 1
         if not reply.ok:
+            if refused_is_error:
+                raise self._error("command_refused")
             # Normal during unskippable disc content or in menus.
             _LOGGER.debug("Player %s refused %s (nack)", self.client.name, command)
             return False
@@ -595,15 +614,16 @@ class DenonCoordinator(DataUpdateCoordinator[DenonData]):
         """Change a setting and read it back (the reply is the truth).
 
         Returns True when the player acknowledged the change and answered the
-        read-back.
+        read-back, False while the player is off. Failures raise a translated
+        error.
         """
-        if not await self.async_send_command(code + suffix):
+        if not await self.async_send_command(code + suffix, refused_is_error=True):
             return False
         try:
             await self._query("?" + code)
         except DenonConnectionError as err:
             await self._connection_failed(err)
-            return False
+            raise self._error("command_failed") from err
         self.async_set_updated_data(self.data)
         return True
 
@@ -624,8 +644,10 @@ class DenonCoordinator(DataUpdateCoordinator[DenonData]):
         domain = entity_id.split(".", 1)[0]
         service = const.POWER_ON_SERVICES.get(domain)
         if service is None:
-            _LOGGER.debug("Power-on entity %s has an unsupported domain", entity_id)
-            return
+            # The options form only offers these domains.
+            raise self._error("power_on_entity_unsupported", entity_id=entity_id)
+        if not issues.async_check_power_on_entity(self.hass, self.config_entry):
+            raise self._error("power_on_entity_missing", entity_id=entity_id)
         await self.hass.services.async_call(
             domain, service, {"entity_id": entity_id}, blocking=True
         )

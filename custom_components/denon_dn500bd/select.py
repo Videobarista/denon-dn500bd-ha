@@ -51,8 +51,6 @@ class DenonSelect(DenonEntity, SelectEntity):
         self._attr_translation_key = setting.key
         self._attr_options = list(setting.options)
         self._attr_entity_registry_enabled_default = setting.enabled_default
-        if setting.icon:
-            self._attr_icon = setting.icon
 
     @property
     def current_option(self) -> str | None:

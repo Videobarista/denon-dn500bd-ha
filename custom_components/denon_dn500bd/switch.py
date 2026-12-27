@@ -40,8 +40,6 @@ class DenonSwitch(DenonEntity, SwitchEntity):
         self._setting = setting
         self._attr_translation_key = setting.key
         self._attr_entity_registry_enabled_default = setting.enabled_default
-        if setting.icon:
-            self._attr_icon = setting.icon
 
     @property
     def is_on(self) -> bool | None:

@@ -241,6 +241,7 @@ async def test_no_power_on_without_entity(hass: HomeAssistant) -> None:
 async def test_power_on_through_entity(hass: HomeAssistant) -> None:
     """Turn on runs the configured entity and then looks for the player quickly."""
     calls = async_mock_service(hass, "script", "turn_on")
+    hass.states.async_set("script.denon_on", "off")
     port = free_port()
     entry = make_entry(port, options={CONF_POWER_ON_ENTITY: "script.denon_on"})
     await setup_entry(hass, entry)

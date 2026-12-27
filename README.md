@@ -9,7 +9,7 @@
 [![Local only](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/local-only.yml/badge.svg?branch=main)](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/local-only.yml)
 [![IoT class](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FVideobarista%2Fdenon-dn500bd-ha%2Fmain%2Fcustom_components%2Fdenon_dn500bd%2Fmanifest.json&query=%24.iot_class&label=IoT%20class&color=41BDF5)](#local-only)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Quality scale: Bronze (aligned)](https://img.shields.io/badge/quality%20scale-Bronze%20(aligned)-cd7f32)](#quality-scale)
+[![Gold quality scale aligned](https://img.shields.io/badge/Gold%20quality%20scale%20aligned-ffd700)](#quality-scale)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Videobarista/denon-dn500bd-ha/badge)](https://scorecard.dev/viewer/?uri=github.com/Videobarista/denon-dn500bd-ha)
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Videobarista&repository=denon-dn500bd-ha&category=integration)
@@ -22,17 +22,23 @@ media player from Home Assistant over Ethernet (TCP port 9030).
 > inMusic Brands or D&M Holdings**. Product names are used for identification
 > only. The logo in this repository is a generic drawing, not a Denon logo.
 
-## Features
+## Supported devices
+
+| Device | Status |
+| --- | --- |
+| Denon Professional **DN-500BD MKII** | Supported and tested (firmware 00004072, model `DN-500BDUS`), over its LAN port (TCP 9030). |
+| Other Denon or Denon Professional players | Not supported: they use other control protocols. |
+
+The player must be connected with its LAN port; the RS-232 port is not used.
+
+## Supported functions
 
 - **Media player** with play, pause, stop, next/previous chapter, power off,
   power on through an entity of your choice (see [Power on](#power-on)),
   mute, title/artist/album (CD text and file tags) and the position and
   length of the current title.
-- **Push updates**: the player reports status changes itself (play/pause,
-  chapter, tray); a light poll (default every 10 s) keeps the time code in
-  step and the settings are re-read every 5 minutes. The media position is
-  extrapolated by Home Assistant, so a playing disc does not write a new
-  state every few seconds.
+- **Push updates**: the player reports status changes itself; see
+  [How data is updated](#how-data-is-updated).
 - **Sensors**: connection (with the reason when offline), disc status, disc
   type, playback status, chapter / title numbers, audio format, channels,
   sample rate, audio and subtitle language, elapsed/remaining time, last seen.
@@ -58,7 +64,136 @@ media player from Home Assistant over Ethernet (TCP port 9030).
   System, Video) so they sort logically. Less common ones are disabled by
   default; enable them in the entity settings.
 
+- **Repairs**: when the power-on entity you chose no longer exists, a repair
+  issue explains how to pick another one.
+- **Clear errors**: a command that fails while the player is on shows an
+  error in Home Assistant (and stops an automation), in your language.
+
 There is no camera/snapshot entity: the player has no way to send a picture.
+
+## How data is updated
+
+- **Push**: the player reports status changes by itself (play, pause, stop,
+  chapter, tray, disc). Home Assistant shows them within a fraction of a
+  second, without waiting for a poll.
+- **Light poll**: every 10 s (configurable, 5-60 s) the status, disc and
+  time code are read, so the position stays in step. The media position is
+  extrapolated by Home Assistant in between, so a playing disc does not write
+  a new state every few seconds.
+- **Settings**: re-read every 5 minutes, and right after you change one (the
+  player's answer is what Home Assistant shows).
+- **Media details** (audio format, languages, chapter counts): read when a
+  disc starts or the chapter or title changes.
+- **While off**: one small request every 10-30 s until the player answers;
+  see [Behaviour when the player is off](#behaviour-when-the-player-is-off-or-unreachable).
+
+Everything goes over one TCP connection to the player, the only one it
+accepts.
+
+## Use cases
+
+- **Cinema at home**: dim the lights when a film starts, bring them up on
+  pause or at the end.
+- **Projection booth or meeting room**: start a disc from a dashboard or a
+  button panel, check from a distance what is playing and how long it runs.
+- **Power control**: switch the player on through an IR blaster or RS-232
+  gateway together with the projector and amplifier, and off again at night.
+- **Status overview**: see on a dashboard whether the player is on, which
+  disc is in and which audio format it plays.
+
+## Examples
+
+Dim the lights when playback starts and bring them up on pause:
+
+```yaml
+automation:
+  - alias: "Blu-ray: lights for playback"
+    triggers:
+      - trigger: state
+        entity_id: media_player.denon_dn_500bd_mkii
+        to: playing
+        id: playing
+      - trigger: state
+        entity_id: media_player.denon_dn_500bd_mkii
+        from: playing
+        to: paused
+        id: paused
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: playing
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.living_room
+                data:
+                  brightness_pct: 5
+          - conditions:
+              - condition: trigger
+                id: paused
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.living_room
+                data:
+                  brightness_pct: 60
+```
+
+Switch the player to standby at night when nothing is playing:
+
+```yaml
+automation:
+  - alias: "Blu-ray: standby at night"
+    triggers:
+      - trigger: time
+        at: "01:00:00"
+    conditions:
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: media_player.denon_dn_500bd_mkii
+            state: playing
+    actions:
+      - action: media_player.turn_off
+        target:
+          entity_id: media_player.denon_dn_500bd_mkii
+```
+
+A power-on script for an IR blaster (choose it as the **power-on entity**):
+
+```yaml
+script:
+  denon_bluray_on:
+    alias: "Denon Blu-ray on"
+    sequence:
+      - action: remote.send_command
+        target:
+          entity_id: remote.ir_blaster
+        data:
+          device: denon_dn500bd
+          command: power_on
+```
+
+## Known limitations
+
+- **No power on over the network**: in standby the player switches its LAN
+  port off, so power on needs a power-on entity (IR, RS-232, smart plug).
+- **One controller at a time**: the player accepts a single connection on
+  port 9030; other control software has to be closed.
+- **No discovery**: the player does not announce itself on the network, so it
+  is added by its address.
+- **Titles only for CD text and files**: Blu-ray and DVD discs do not report
+  a title.
+- **No fast forward or rewind** from Home Assistant: the protocol guide lists
+  conflicting codes.
+- **Refused commands**: during unskippable disc content and in some menus
+  the player refuses play, pause or skip; that is not shown as an error.
+- **MAC address** only when the player is in the same network segment as Home
+  Assistant.
+- **No picture**: the player cannot send a snapshot.
+- Some settings that the guide lists as write-only can be read back, but not
+  all of them; settings the player does not report get no entity.
 
 ## Requirements
 
@@ -126,8 +261,10 @@ A switched off player is a normal state, not an error:
   integration never gives up.
 - A dropped connection first gets one quick reconnect attempt, so a short
   network hiccup does not make the player flip to offline.
-- Commands sent while the player is offline, or refused by the player, are
-  only logged at debug level. No error appears in the UI.
+- Commands sent while the player is off are skipped and only logged at
+  debug level. A command that fails while the player is on (no answer, or a
+  setting it does not accept) shows an error; a refused remote-control key
+  (menus, unskippable content) does not.
 
 ### Power on
 
@@ -163,6 +300,9 @@ Other questions:
 | Position and length look odd | They are those of the current title, as reported by the player: in a disc menu or between titles they start again. |
 | A setting entity is missing | It is disabled by default (enable it), or your player did not report it during the probe: use **Detect supported features again** with the player switched on. |
 | A select shows `unknown` | The player reports a value that is not in the documented list. |
+| "did not accept the new setting" | The player refused the setting change. Try again with playback stopped. |
+| "stopped answering while the command was sent" | The connection dropped during the command; the player is checked again right away. See the connection reason above. |
+| Repair: "Power-on entity not found" | The script or switch you chose for power on was deleted or renamed. Choose another one under **Configure**; the repair disappears by itself. |
 
 Debug logging:
 
@@ -285,11 +425,17 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Quality scale
 
-This custom integration is **aligned with the Home Assistant quality scale:
-Bronze**. Home Assistant only grades core integrations, so this is a
-self-assessment; see [`quality_scale.yaml`](custom_components/denon_dn500bd/quality_scale.yaml).
-Tests cover the config flow, the protocol parser, the offline behaviour and
-reconnection.
+This custom integration is **aligned with the Gold tier** (and so Bronze and
+Silver) of the
+[Home Assistant integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/).
+Home Assistant only grades core integrations, so this is a self-assessment,
+not an official tier: every rule is marked done or exempt, with the reason, in
+[`quality_scale.yaml`](custom_components/denon_dn500bd/quality_scale.yaml).
+
+The tests run the real protocol client against a fake player and cover the
+config, options and reconfigure flows, the offline behaviour and reconnection,
+every entity platform, the action errors and the repair issue. The Tests
+workflow fails when coverage of the integration drops below 95 %.
 
 ## Removal
 

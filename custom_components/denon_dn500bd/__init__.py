@@ -13,6 +13,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 
+from . import issues
 from .const import CONF_MAC, DEFAULT_TITLE, DOMAIN, OLD_DEFAULT_TITLE
 from .coordinator import DenonConfigEntry, DenonCoordinator, settings_snapshot
 from .mac_address import lookup_mac_address
@@ -47,12 +48,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: DenonConfigEntry) -> boo
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     async_link_mac_address(hass, entry)
     _async_learn_mac_address(hass, entry)
+    issues.async_setup_power_on_check(hass, entry)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: DenonConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: DenonConfigEntry) -> None:
+    """Remove the repair issues of a deleted entry."""
+    issues.async_delete_issues(hass, entry)
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: DenonConfigEntry) -> None:

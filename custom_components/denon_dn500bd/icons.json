@@ -1,0 +1,250 @@
+{
+  "entity": {
+    "sensor": {
+      "connection": {
+        "default": "mdi:lan",
+        "state": {
+          "online": "mdi:lan-connect",
+          "offline": "mdi:lan-disconnect"
+        }
+      },
+      "last_seen": {
+        "default": "mdi:clock-check-outline"
+      },
+      "ip_address": {
+        "default": "mdi:ip-network-outline"
+      },
+      "disc_status": {
+        "default": "mdi:disc",
+        "state": {
+          "no_disc": "mdi:disc-off",
+          "tray_open": "mdi:tray-arrow-up",
+          "tray_error": "mdi:disc-alert",
+          "loading": "mdi:disc-player"
+        }
+      },
+      "disc_type": {
+        "default": "mdi:disc-player"
+      },
+      "playback_status": {
+        "default": "mdi:play-pause",
+        "state": {
+          "idle": "mdi:stop",
+          "playing": "mdi:play",
+          "paused": "mdi:pause",
+          "fast_forward": "mdi:fast-forward",
+          "fast_reverse": "mdi:rewind",
+          "menu": "mdi:menu",
+          "setup": "mdi:cog",
+          "home": "mdi:home"
+        }
+      },
+      "playback_chapter": {
+        "default": "mdi:bookmark-outline"
+      },
+      "playback_chapter_count": {
+        "default": "mdi:bookmark-multiple-outline"
+      },
+      "playback_title": {
+        "default": "mdi:filmstrip-box"
+      },
+      "playback_title_count": {
+        "default": "mdi:filmstrip-box-multiple"
+      },
+      "playback_elapsed": {
+        "default": "mdi:timer-play-outline"
+      },
+      "playback_remaining": {
+        "default": "mdi:timer-sand"
+      },
+      "audio_format": {
+        "default": "mdi:surround-sound"
+      },
+      "audio_channels": {
+        "default": "mdi:speaker-multiple"
+      },
+      "audio_sample_rate": {
+        "default": "mdi:sine-wave"
+      },
+      "audio_language": {
+        "default": "mdi:translate"
+      },
+      "audio_language_secondary": {
+        "default": "mdi:translate-variant"
+      },
+      "subtitle_language": {
+        "default": "mdi:subtitles-outline"
+      }
+    },
+    "number": {
+      "audio_output_level": {
+        "default": "mdi:volume-high"
+      },
+      "audio_maximum_volume": {
+        "default": "mdi:volume-plus"
+      },
+      "video_brightness": {
+        "default": "mdi:brightness-6"
+      },
+      "video_contrast": {
+        "default": "mdi:contrast-box"
+      },
+      "video_hue": {
+        "default": "mdi:palette"
+      },
+      "video_saturation": {
+        "default": "mdi:invert-colors"
+      }
+    },
+    "select": {
+      "video_resolution": {
+        "default": "mdi:monitor-screenshot"
+      },
+      "video_aspect_ratio": {
+        "default": "mdi:aspect-ratio"
+      },
+      "video_tv_system": {
+        "default": "mdi:television"
+      },
+      "video_color_space": {
+        "default": "mdi:palette-swatch"
+      },
+      "video_deep_color": {
+        "default": "mdi:palette-swatch-variant"
+      },
+      "audio_hdmi_format": {
+        "default": "mdi:surround-sound"
+      },
+      "audio_coaxial_output": {
+        "default": "mdi:audio-input-rca"
+      },
+      "audio_dynamic_range": {
+        "default": "mdi:tune-vertical"
+      },
+      "audio_speaker_configuration": {
+        "default": "mdi:speaker-multiple"
+      },
+      "system_time_display": {
+        "default": "mdi:timer-outline"
+      },
+      "system_remote_code": {
+        "default": "mdi:remote"
+      }
+    },
+    "switch": {
+      "system_auto_play": {
+        "default": "mdi:play-circle-outline"
+      },
+      "system_auto_resume": {
+        "default": "mdi:play-pause"
+      },
+      "system_on_screen_display": {
+        "default": "mdi:subtitles-outline"
+      },
+      "system_ir_remote_sensor": {
+        "default": "mdi:remote"
+      },
+      "system_hdmi_cec": {
+        "default": "mdi:hdmi-port"
+      },
+      "system_program_mode": {
+        "default": "mdi:playlist-play"
+      },
+      "video_1080p24_conversion": {
+        "default": "mdi:filmstrip"
+      },
+      "video_3d_output": {
+        "default": "mdi:video-3d"
+      },
+      "video_pip_mark": {
+        "default": "mdi:picture-in-picture-bottom-right"
+      },
+      "audio_secondary_audio_mark": {
+        "default": "mdi:account-voice"
+      }
+    },
+    "button": {
+      "disc_eject": {
+        "default": "mdi:eject"
+      },
+      "disc_close_tray": {
+        "default": "mdi:tray-arrow-down"
+      },
+      "menu_home": {
+        "default": "mdi:home"
+      },
+      "menu_top": {
+        "default": "mdi:menu"
+      },
+      "menu_popup": {
+        "default": "mdi:menu-open"
+      },
+      "menu_option": {
+        "default": "mdi:dots-horizontal-circle-outline"
+      },
+      "menu_setup": {
+        "default": "mdi:cog"
+      },
+      "menu_return": {
+        "default": "mdi:keyboard-return"
+      },
+      "navigation_up": {
+        "default": "mdi:chevron-up"
+      },
+      "navigation_down": {
+        "default": "mdi:chevron-down"
+      },
+      "navigation_left": {
+        "default": "mdi:chevron-left"
+      },
+      "navigation_right": {
+        "default": "mdi:chevron-right"
+      },
+      "navigation_enter": {
+        "default": "mdi:checkbox-blank-circle-outline"
+      },
+      "playback_audio_primary": {
+        "default": "mdi:account-voice"
+      },
+      "playback_audio_secondary": {
+        "default": "mdi:account-voice"
+      },
+      "playback_subtitle": {
+        "default": "mdi:subtitles"
+      },
+      "playback_angle": {
+        "default": "mdi:camera-switch"
+      },
+      "playback_next_title": {
+        "default": "mdi:skip-next-circle-outline"
+      },
+      "playback_previous_title": {
+        "default": "mdi:skip-previous-circle-outline"
+      },
+      "playback_pip_mode": {
+        "default": "mdi:picture-in-picture-top-right"
+      },
+      "playback_display_info": {
+        "default": "mdi:information-outline"
+      },
+      "color_red": {
+        "default": "mdi:circle"
+      },
+      "color_green": {
+        "default": "mdi:circle"
+      },
+      "color_blue": {
+        "default": "mdi:circle"
+      },
+      "color_yellow": {
+        "default": "mdi:circle"
+      },
+      "system_panel_lock": {
+        "default": "mdi:lock"
+      },
+      "system_panel_unlock": {
+        "default": "mdi:lock-open-variant"
+      }
+    }
+  }
+}

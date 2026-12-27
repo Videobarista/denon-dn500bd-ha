@@ -401,5 +401,31 @@
         "name": "System unlock front panel"
       }
     }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "{name} stopped answering while the command was sent."
+    },
+    "command_refused": {
+      "message": "{name} did not accept the new setting."
+    },
+    "too_many_commands": {
+      "message": "Too many commands are waiting for {name}; this one was not sent."
+    },
+    "invalid_command": {
+      "message": "The command for {name} is not valid and was not sent."
+    },
+    "power_on_entity_missing": {
+      "message": "The power-on entity {entity_id} does not exist, so {name} cannot be switched on."
+    },
+    "power_on_entity_unsupported": {
+      "message": "The power-on entity {entity_id} cannot switch {name} on; choose a script, switch, input boolean, button or input button."
+    }
+  },
+  "issues": {
+    "power_on_entity_missing": {
+      "title": "Power-on entity for {name} not found",
+      "description": "{name} is switched on through the entity `{entity_id}`, but that entity no longer exists, so Home Assistant cannot switch the player on.\n\nOpen **Settings > Devices & services > Denon DN-500BD MKII**, choose **Configure** and pick another power-on entity, or leave the field empty. This message disappears by itself once the entity exists again."
+    }
   }
 }

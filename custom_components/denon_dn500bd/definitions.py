@@ -161,7 +161,6 @@ class NumberSetting:
     width: int
     unit: str | None = None
     enabled_default: bool = True
-    icon: str | None = None
 
 
 @dataclass(frozen=True)
@@ -176,7 +175,6 @@ class SelectSetting:
     key: str
     options: dict[str, str] = field(default_factory=dict)
     enabled_default: bool = True
-    icon: str | None = None
     readback: dict[str, str] | None = None
 
 
@@ -189,7 +187,6 @@ class SwitchSetting:
     on: str
     off: str
     enabled_default: bool = True
-    icon: str | None = None
 
 
 @dataclass(frozen=True)
@@ -199,16 +196,15 @@ class ButtonCommand:
     key: str
     command: str
     enabled_default: bool = True
-    icon: str | None = None
 
 
 NUMBERS: tuple[NumberSetting, ...] = (
-    NumberSetting("DVOV", "audio_output_level", -90, 10, 3, "dB", icon="mdi:volume-high"),
-    NumberSetting("DVMV", "audio_maximum_volume", -10, 10, 3, "dB", False, "mdi:volume-plus"),
-    NumberSetting("DVPABN", "video_brightness", -16, 16, 3, None, False, "mdi:brightness-6"),
-    NumberSetting("DVPACT", "video_contrast", -16, 16, 3, None, False, "mdi:contrast-box"),
-    NumberSetting("DVPAHU", "video_hue", -9, 9, 2, None, False, "mdi:palette"),
-    NumberSetting("DVPASR", "video_saturation", -9, 9, 2, None, False, "mdi:invert-colors"),
+    NumberSetting("DVOV", "audio_output_level", -90, 10, 3, "dB"),
+    NumberSetting("DVMV", "audio_maximum_volume", -10, 10, 3, "dB", False),
+    NumberSetting("DVPABN", "video_brightness", -16, 16, 3, None, False),
+    NumberSetting("DVPACT", "video_contrast", -16, 16, 3, None, False),
+    NumberSetting("DVPAHU", "video_hue", -9, 9, 2, None, False),
+    NumberSetting("DVPASR", "video_saturation", -9, 9, 2, None, False),
 )
 
 SELECTS: tuple[SelectSetting, ...] = (
@@ -223,7 +219,6 @@ SELECTS: tuple[SelectSetting, ...] = (
             "1080i": "5",
             "1080p": "6",
         },
-        icon="mdi:monitor-screenshot",
         # Measured: the player reports 7 while set to 1080p, so the reported
         # values run one higher than the documented set codes 1-6. Whether the
         # set codes are shifted too is checked on the first change (select.py).
@@ -245,48 +240,41 @@ SELECTS: tuple[SelectSetting, ...] = (
             "pan_scan_4_3": "3P",
             "letterbox_4_3": "3L",
         },
-        icon="mdi:aspect-ratio",
     ),
     SelectSetting(
         "DVFM",
         "video_tv_system",
         {"ntsc": "NT", "pal": "PL", "multi": "MS"},
         False,
-        "mdi:television",
     ),
     SelectSetting(
         "DVCS",
         "video_color_space",
         {"rgb_video": "RV", "rgb_pc": "RP", "ycbcr_444": "Y4", "ycbcr_422": "Y2"},
         False,
-        "mdi:palette-swatch",
     ),
     SelectSetting(
         "DVDC",
         "video_deep_color",
         {"bit_48": "48", "bit_36": "36", "bit_30": "30", "off": "OF"},
         False,
-        "mdi:palette-swatch-variant",
     ),
     SelectSetting(
         "DVHA",
         "audio_hdmi_format",
         {"stereo": "ST", "lpcm": "LP", "bitstream": "BS"},
-        icon="mdi:surround-sound",
     ),
     SelectSetting(
         "DVDO",
         "audio_coaxial_output",
         {"lpcm_48k": "48", "lpcm_96k": "96", "lpcm_192k": "19", "bitstream": "BS"},
         False,
-        "mdi:audio-input-rca",
     ),
     SelectSetting(
         "DVDR",
         "audio_dynamic_range",
         {"auto": "AT", "on": "00", "off": "01"},
         False,
-        "mdi:tune-vertical",
     ),
     SelectSetting(
         "DVSCCh",
@@ -300,7 +288,6 @@ SELECTS: tuple[SelectSetting, ...] = (
             "ch_7_1": "71",
         },
         False,
-        "mdi:speaker-multiple",
     ),
     SelectSetting(
         "PCTMD",
@@ -311,60 +298,56 @@ SELECTS: tuple[SelectSetting, ...] = (
             "total_elapsed": "TL",
             "total_remaining": "TR",
         },
-        icon="mdi:timer-outline",
     ),
     SelectSetting(
         "DVRC",
         "system_remote_code",
         {"code_1": "C1", "code_2": "C2", "code_3": "C3"},
         False,
-        "mdi:remote",
     ),
 )
 
 SWITCHES: tuple[SwitchSetting, ...] = (
-    SwitchSetting("PCAP", "system_auto_play", "00", "01", icon="mdi:play-circle-outline"),
-    SwitchSetting("PCAR", "system_auto_resume", "00", "01", icon="mdi:play-pause"),
-    SwitchSetting("DVHOSD", "system_on_screen_display", "01", "00", icon="mdi:subtitles-outline"),
-    SwitchSetting("PCIRLK", "system_ir_remote_sensor", "01", "00", False, "mdi:remote"),
-    SwitchSetting("DVHDC", "system_hdmi_cec", "H1", "OF", False, "mdi:hdmi-port"),
-    SwitchSetting("PCPMP", "system_program_mode", "00", "01", False, "mdi:playlist-play"),
-    SwitchSetting("DV1K24", "video_1080p24_conversion", "00", "01", icon="mdi:filmstrip"),
-    SwitchSetting("DV3D", "video_3d_output", "AT", "01", False, "mdi:video-3d"),
-    SwitchSetting(
-        "DVPIP", "video_pip_mark", "00", "01", False, "mdi:picture-in-picture-bottom-right"
-    ),
-    SwitchSetting("DVSA", "audio_secondary_audio_mark", "00", "01", False, "mdi:account-voice"),
+    SwitchSetting("PCAP", "system_auto_play", "00", "01"),
+    SwitchSetting("PCAR", "system_auto_resume", "00", "01"),
+    SwitchSetting("DVHOSD", "system_on_screen_display", "01", "00"),
+    SwitchSetting("PCIRLK", "system_ir_remote_sensor", "01", "00", False),
+    SwitchSetting("DVHDC", "system_hdmi_cec", "H1", "OF", False),
+    SwitchSetting("PCPMP", "system_program_mode", "00", "01", False),
+    SwitchSetting("DV1K24", "video_1080p24_conversion", "00", "01"),
+    SwitchSetting("DV3D", "video_3d_output", "AT", "01", False),
+    SwitchSetting("DVPIP", "video_pip_mark", "00", "01", False),
+    SwitchSetting("DVSA", "audio_secondary_audio_mark", "00", "01", False),
 )
 
 BUTTONS: tuple[ButtonCommand, ...] = (
-    ButtonCommand("disc_eject", "PCDTRYOP", icon="mdi:eject"),
-    ButtonCommand("disc_close_tray", "PCDTRYCL", icon="mdi:tray-arrow-down"),
-    ButtonCommand("menu_home", "PCHM", icon="mdi:home"),
-    ButtonCommand("menu_top", "DVTP", icon="mdi:menu"),
-    ButtonCommand("menu_popup", "DVPU", icon="mdi:menu-open"),
-    ButtonCommand("menu_option", "DVOP", icon="mdi:dots-horizontal-circle-outline"),
-    ButtonCommand("menu_setup", "PCSU", icon="mdi:cog"),
-    ButtonCommand("menu_return", "PCRTN", icon="mdi:keyboard-return"),
-    ButtonCommand("navigation_up", "PCCUSR3", icon="mdi:chevron-up"),
-    ButtonCommand("navigation_down", "PCCUSR4", icon="mdi:chevron-down"),
-    ButtonCommand("navigation_left", "PCCUSR1", icon="mdi:chevron-left"),
-    ButtonCommand("navigation_right", "PCCUSR2", icon="mdi:chevron-right"),
-    ButtonCommand("navigation_enter", "PCENTR", icon="mdi:checkbox-blank-circle-outline"),
-    ButtonCommand("playback_audio_primary", "DVADLG+", icon="mdi:account-voice"),
-    ButtonCommand("playback_audio_secondary", "DVADLG-", False, "mdi:account-voice"),
-    ButtonCommand("playback_subtitle", "DVSBTL1", icon="mdi:subtitles"),
-    ButtonCommand("playback_angle", "DVANGL+", False, "mdi:camera-switch"),
-    ButtonCommand("playback_next_title", "PCGPNX", False, "mdi:skip-next-circle-outline"),
-    ButtonCommand("playback_previous_title", "PCGPPV", False, "mdi:skip-previous-circle-outline"),
-    ButtonCommand("playback_pip_mode", "DVMO", False, "mdi:picture-in-picture-top-right"),
-    ButtonCommand("playback_display_info", "DVDSIF", False, "mdi:information-outline"),
-    ButtonCommand("color_red", "DVFCLR1", False, "mdi:circle"),
-    ButtonCommand("color_green", "DVFCLR2", False, "mdi:circle"),
-    ButtonCommand("color_blue", "DVFCLR3", False, "mdi:circle"),
-    ButtonCommand("color_yellow", "DVFCLR4", False, "mdi:circle"),
-    ButtonCommand("system_panel_lock", "23KL", False, "mdi:lock"),
-    ButtonCommand("system_panel_unlock", "23KU", False, "mdi:lock-open-variant"),
+    ButtonCommand("disc_eject", "PCDTRYOP"),
+    ButtonCommand("disc_close_tray", "PCDTRYCL"),
+    ButtonCommand("menu_home", "PCHM"),
+    ButtonCommand("menu_top", "DVTP"),
+    ButtonCommand("menu_popup", "DVPU"),
+    ButtonCommand("menu_option", "DVOP"),
+    ButtonCommand("menu_setup", "PCSU"),
+    ButtonCommand("menu_return", "PCRTN"),
+    ButtonCommand("navigation_up", "PCCUSR3"),
+    ButtonCommand("navigation_down", "PCCUSR4"),
+    ButtonCommand("navigation_left", "PCCUSR1"),
+    ButtonCommand("navigation_right", "PCCUSR2"),
+    ButtonCommand("navigation_enter", "PCENTR"),
+    ButtonCommand("playback_audio_primary", "DVADLG+"),
+    ButtonCommand("playback_audio_secondary", "DVADLG-", False),
+    ButtonCommand("playback_subtitle", "DVSBTL1"),
+    ButtonCommand("playback_angle", "DVANGL+", False),
+    ButtonCommand("playback_next_title", "PCGPNX", False),
+    ButtonCommand("playback_previous_title", "PCGPPV", False),
+    ButtonCommand("playback_pip_mode", "DVMO", False),
+    ButtonCommand("playback_display_info", "DVDSIF", False),
+    ButtonCommand("color_red", "DVFCLR1", False),
+    ButtonCommand("color_green", "DVFCLR2", False),
+    ButtonCommand("color_blue", "DVFCLR3", False),
+    ButtonCommand("color_yellow", "DVFCLR4", False),
+    ButtonCommand("system_panel_lock", "23KL", False),
+    ButtonCommand("system_panel_unlock", "23KU", False),
 )
 
 # Status requests used to discover which settings the player can report.

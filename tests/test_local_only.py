@@ -176,6 +176,7 @@ async def test_power_on_only_calls_the_configured_entity(
 ) -> None:
     """The one exception: power-on calls the configured entity and nothing else."""
     script_calls = async_mock_service(hass, "script", "turn_on")
+    hass.states.async_set("script.denon_on", "off")
     port = free_port()
     entry = make_entry(port, options={const.CONF_POWER_ON_ENTITY: "script.denon_on"})
     await setup_entry(hass, entry)
