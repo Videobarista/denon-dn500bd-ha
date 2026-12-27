@@ -23,4 +23,7 @@ jobs:
       - name: Install test requirements
         run: pip install -r requirements_test.txt
       - name: Run tests
-        run: pytest
+        # Fails when the coverage of the integration drops below 95 %.
+        run: >-
+          pytest --cov=custom_components.denon_dn500bd --cov-report=term-missing
+          --cov-fail-under=95
