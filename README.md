@@ -1,5 +1,7 @@
 # Denon DN-500BD MKII for Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
+
 [![Release](https://img.shields.io/github/v/release/Videobarista/denon-dn500bd-ha)](https://github.com/Videobarista/denon-dn500bd-ha/releases)
 [![Ruff](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/ruff.yml/badge.svg?branch=main)](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/ruff.yml)
 [![Hassfest](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/hassfest.yml/badge.svg?branch=main)](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/hassfest.yml)
@@ -9,10 +11,12 @@
 [![Local only](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/local-only.yml/badge.svg?branch=main)](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/local-only.yml)
 [![IoT class](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FVideobarista%2Fdenon-dn500bd-ha%2Fmain%2Fcustom_components%2Fdenon_dn500bd%2Fmanifest.json&query=%24.iot_class&label=IoT%20class&color=41BDF5)](#local-only)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Gold quality scale aligned](https://img.shields.io/badge/Gold%20quality%20scale%20aligned-ffd700)](#quality-scale)
+[![Quality scale: Gold (aligned)](https://img.shields.io/badge/quality%20scale-Gold%20(aligned)-ffd700.svg)](#quality-scale)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Videobarista/denon-dn500bd-ha/badge)](https://scorecard.dev/viewer/?uri=github.com/Videobarista/denon-dn500bd-ha)
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Videobarista&repository=denon-dn500bd-ha&category=integration)
+
+<!-- ha-marketplace:exclude-end -->
 
 Control and monitor a **Denon Professional DN-500BD MKII** Blu-ray / DVD / CD /
 media player from Home Assistant over Ethernet (TCP port 9030).
@@ -197,7 +201,7 @@ script:
 
 ## Requirements
 
-- Home Assistant 2025.2 or newer.
+- Home Assistant 2025.3 or newer.
 - The player connected to the network with its LAN port. Check the IP address
   on the player under **Setup > Network > Information**; a DHCP reservation
   or a fixed address is recommended.
@@ -205,21 +209,34 @@ script:
   port 9030. Close other control software (Extron, Crestron, Companion, test
   scripts) while Home Assistant is connected.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
-### HACS (custom repository)
+### Marketplace (Home Assistant 2026.11 or newer)
+
+1. Go to **Settings > Marketplace** and look for **Denon DN-500BD MKII**.
+2. If it is not listed, select **Add from link** (upper-right corner), enter
+   `https://github.com/Videobarista/denon-dn500bd-ha` and select **Add**
+   (choose **Integration** if the Marketplace asks for the type). The
+   Marketplace asks you to connect GitHub first if you have not done so yet.
+3. Install it and restart Home Assistant.
+
+The **Open in HACS** badge above opens the repository in the Marketplace too.
+
+### HACS (Home Assistant before 2026.11)
 
 1. In HACS, open the menu (three dots) and choose **Custom repositories**.
 2. Add `https://github.com/Videobarista/denon-dn500bd-ha` with category
    **Integration**.
 3. Install **Denon DN-500BD MKII** and restart Home Assistant.
 
-Or use the **Open in HACS** badge above.
-
 ### Manual
 
 Copy `custom_components/denon_dn500bd` into the `custom_components` folder of
 your Home Assistant configuration and restart Home Assistant.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
@@ -361,8 +378,8 @@ What the integration does:
   [Atheris](https://github.com/google/atheris) in CI.
 - **No flooding.** One connection, at least 40 ms between commands (the
   protocol asks for 30 ms), at most 10 control commands waiting (more are
-  dropped, for example from an automation in a loop), and reconnects every
-  5-30 s with one small request.
+  refused with an error, for example from an automation in a loop), and
+  reconnects every 5-30 s with one small request.
 - **Nothing to leak.** No passwords or tokens exist; log messages name the
   player instead of showing its IP address, raw debug lines are shortened,
   and diagnostics redact the address.
@@ -380,10 +397,11 @@ The integration only talks to your player, never to the internet or any
 other service. Two automated checks back the **Local only** badge:
 
 - `scripts/check_local_only.py` (the badge's workflow) reads the manifest and
-  the code: local IoT class, no dependencies or extra Python packages, only
-  allowed imports, no listeners, HTTP, UDP or raw sockets, one TCP connection
-  from `api.py` to the configured host and port, and no hard-coded addresses.
-  Every address comes from your configuration.
+  the code: local IoT class, local network connectivity only, no dependencies
+  or extra Python packages, only allowed imports, no listeners, HTTP, UDP or
+  raw sockets, one TCP connection from `api.py` to the configured host and
+  port, and no hard-coded addresses. Every address comes from your
+  configuration.
 - The tests run the real client against a fake player and record every
   connection during the config flow, setup, polling, a reconnect and
   commands; all of them must go to the configured address and port.
@@ -440,8 +458,8 @@ workflow fails when coverage of the integration drops below 95 %.
 ## Removal
 
 1. **Settings > Devices & services > Denon DN-500BD MKII > ⋮ > Delete**.
-2. Remove the repository in HACS (or delete
-   `custom_components/denon_dn500bd`) and restart Home Assistant.
+2. Remove it in the Marketplace (or in HACS before Home Assistant 2026.11,
+   or delete `custom_components/denon_dn500bd`) and restart Home Assistant.
 
 ## License
 

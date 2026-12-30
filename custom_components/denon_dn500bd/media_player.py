@@ -79,11 +79,17 @@ class DenonMediaPlayer(DenonEntity, MediaPlayerEntity):
         return True
 
     @property
-    def state(self) -> MediaPlayerState:
-        """Map the player status to a media player state."""
+    def state(self) -> MediaPlayerState | None:
+        """Map the player status to a media player state.
+
+        A status the player did not report, or one that is not in the
+        documented list, is shown as unknown rather than as idle.
+        """
         data = self.coordinator.data
         if not data.online:
             return MediaPlayerState.OFF
+        if data.playback_status is None:
+            return None
         if data.is_playing:
             return MediaPlayerState.PLAYING
         if data.is_paused:

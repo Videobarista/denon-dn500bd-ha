@@ -224,6 +224,7 @@ def test_static_check_catches_leaks(tmp_path: Path) -> None:
         requirements=["phonehome==1.0"],
         dependencies=["cloud"],
         zeroconf=["_denon._tcp.local."],
+        connectivity=["network", "cloud"],
     )
     (leaky / "manifest.json").write_text(json.dumps(manifest))
     api = (leaky / "api.py").read_text()
@@ -273,6 +274,7 @@ def test_static_check_catches_leaks(tmp_path: Path) -> None:
         "iot_class",
         "depends on 'cloud'",
         "discovery through 'zeroconf' is not in ALLOWED_DISCOVERY",
+        "connectivity 'cloud' is not in ALLOWED_CONNECTIVITY",
         "phonehome",
         "helper.so",
         "open_connection() must connect to (self.host, self.port)",

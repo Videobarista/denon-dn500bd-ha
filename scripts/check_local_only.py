@@ -4,8 +4,9 @@ Runs with the Python standard library only (no installs), on Python 3.10+.
 It reads the integration's manifest and source code and fails when it finds
 anything that could send data elsewhere:
 
-1. Manifest: the IoT class is local; no dependencies, no discovery and no
-   Python requirements other than the ones explicitly allowed below.
+1. Manifest: the IoT class is local; the declared connectivity is local;
+   no dependencies, no discovery and no Python requirements other than the
+   ones explicitly allowed below.
 2. Files: only Python, JSON, YAML and PNG files (no compiled code).
 3. Imports: only modules on the allow list below; network libraries, Home
    Assistant's HTTP, cloud and webhook parts and dynamic imports always fail.
@@ -79,6 +80,10 @@ ALLOWED_FILE_PATHS = {"/proc/net/arp"}
 # (December 2026), so it is added by its address. Add a key here when that
 # changes, together with the discovery step in the config flow.
 ALLOWED_DISCOVERY: set[str] = set()
+
+# How the integration connects, as shown in the Marketplace filter: only over
+# the local network (the player's LAN port), never through a cloud.
+ALLOWED_CONNECTIVITY = {"network"}
 
 # No Python requirements, no dependencies, no literal addresses.
 ALLOWED_REQUIREMENTS: set[str] = set()
@@ -289,6 +294,9 @@ def check_manifest(integration: Path) -> list[str]:
     )
     for dependency in sorted(dependencies - ALLOWED_DEPENDENCIES):
         problems.append(f"manifest.json: depends on {dependency!r}")
+    for value in manifest.get("connectivity", []):
+        if value not in ALLOWED_CONNECTIVITY:
+            problems.append(f"manifest.json: connectivity {value!r} is not in ALLOWED_CONNECTIVITY")
     for key in sorted((DISCOVERY_KEYS & set(manifest)) - ALLOWED_DISCOVERY):
         problems.append(f"manifest.json: discovery through {key!r} is not in ALLOWED_DISCOVERY")
     allowed = {r.lower() for r in ALLOWED_REQUIREMENTS}
@@ -460,7 +468,10 @@ def main(argv: list[str]) -> int:
         for problem in problems:
             print(f"  FAIL {problem}")
         return 1
-    print("  OK   manifest: local IoT class, no dependencies or requirements, allowed discovery")
+    print(
+        "  OK   manifest: local IoT class and connectivity, no dependencies or requirements,"
+        " allowed discovery"
+    )
     print("  OK   only source, data and image files; only allowed imports")
     print("  OK   no listeners, webhooks, HTTP, UDP, raw sockets or subprocesses")
     target = ", ".join(CONNECTION_TARGET)

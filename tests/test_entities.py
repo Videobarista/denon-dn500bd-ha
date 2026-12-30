@@ -68,6 +68,19 @@ async def test_push_updates_state(
     await wait_for(lambda: hass.states.get(player_id).state == "paused")
 
 
+async def test_unknown_playback_status(
+    hass: HomeAssistant, entry: MockConfigEntry, player: FakePlayer
+) -> None:
+    """A status outside the documented list is unknown, not a made-up idle."""
+    player_id = entity_id(hass, entry, "media_player", "media_player")
+    player.values["ST"] = "ZZ"
+    player.push("STZZ")
+    await wait_for(lambda: hass.states.get(player_id).state == "unknown")
+    player.values["ST"] = "DVHM"
+    player.push("STDVHM")
+    await wait_for(lambda: hass.states.get(player_id).state == "idle")
+
+
 async def test_media_player_commands(
     hass: HomeAssistant, entry: MockConfigEntry, player: FakePlayer
 ) -> None:
