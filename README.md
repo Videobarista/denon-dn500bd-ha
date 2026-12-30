@@ -261,6 +261,9 @@ The address can be changed later with **Reconfigure**.
 The player is added by its address: it does not announce itself on the
 network, so Home Assistant cannot discover it.
 
+Up and running? [Give the project a ⭐](#like-this-integration) so I know
+it's in use.
+
 ## Behaviour when the player is off or unreachable
 
 A switched off player is a normal state, not an error:
@@ -460,6 +463,18 @@ workflow fails when coverage of the integration drops below 95 %.
 1. **Settings > Devices & services > Denon DN-500BD MKII > ⋮ > Delete**.
 2. Remove it in the Marketplace (or in HACS before Home Assistant 2026.11,
    or delete `custom_components/denon_dn500bd`) and restart Home Assistant.
+
+## Like this integration?
+
+Everything runs locally and the integration never reports anything back, so
+I have no idea how many people use it. If it's useful to you, a ⭐ on
+[GitHub](https://github.com/Videobarista/denon-dn500bd-ha) is the simplest
+way to let me know. It costs you one click and also helps other DN-500BD MKII
+owners find the integration.
+
+Running it with another firmware version? Let me know in an
+[issue](https://github.com/Videobarista/denon-dn500bd-ha/issues), so it can be
+added to [Supported devices](#supported-devices).
 
 ## License
 
