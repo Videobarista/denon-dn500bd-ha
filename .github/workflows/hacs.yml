@@ -16,10 +16,29 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Pinned to a commit of the main branch (the action has no recent release tags).
-      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main
-        with:
-          category: integration
+      # The same container and inputs as hacs/action (category integration),
+      # but this job also fails on warnings, for example a manifest without
+      # categories or a missing brand icon: the HACS store check treats those
+      # as failures. The action validates the repository through the GitHub
+      # API, so no checkout is needed; the event file tells it which branch or
+      # pull request to check, as it does for the action itself.
+      #
+      # The image is not pinned on purpose: it must follow the current HACS
+      # rules, and the token only has read access.
+      - name: Run the HACS action (fail on warnings)
+        env:
+          INPUT_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          docker run --rm \
+            -e INPUT_CATEGORY=integration \
+            -e INPUT_GITHUB_TOKEN \
+            -e GITHUB_REPOSITORY \
+            -e GITHUB_ACTOR \
+            -e GITHUB_EVENT_PATH=/github/workflow/event.json \
+            -v "$GITHUB_EVENT_PATH:/github/workflow/event.json:ro" \
+            ghcr.io/hacs/action:main 2>&1 | tee "$RUNNER_TEMP/hacs.log"
+          if grep -qi '^::warning::' "$RUNNER_TEMP/hacs.log"; then
+            echo "::error title=HACS::The HACS action reported a warning (see above); the HACS store check fails on it."
+            exit 1
+          fi
