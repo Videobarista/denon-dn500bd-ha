@@ -1,6 +1,6 @@
 # Denon DN-500BD MKII for Home Assistant
 
-<!-- ha-marketplace:exclude-start -->
+⭐ **Using or liking this integration? Give it a star on [GitHub](https://github.com/Videobarista/denon-dn500bd-ha)**, it helps others find it.
 
 [![Release](https://img.shields.io/github/v/release/Videobarista/denon-dn500bd-ha)](https://github.com/Videobarista/denon-dn500bd-ha/releases)
 [![Ruff](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/ruff.yml/badge.svg?branch=main)](https://github.com/Videobarista/denon-dn500bd-ha/actions/workflows/ruff.yml)
@@ -13,6 +13,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Quality scale: Gold (aligned)](https://img.shields.io/badge/quality%20scale-Gold%20(aligned)-ffd700.svg)](#quality-scale)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Videobarista/denon-dn500bd-ha/badge)](https://scorecard.dev/viewer/?uri=github.com/Videobarista/denon-dn500bd-ha)
+
+<!-- ha-marketplace:exclude-start -->
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Videobarista&repository=denon-dn500bd-ha&category=integration)
 
